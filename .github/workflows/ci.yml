@@ -21,12 +21,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Channel is pinned via rust-toolchain.toml (1.89.0, also the declared
-      # rust-version), which overrides the toolchain for every cargo call. This
-      # action must install rustfmt + clippy for that EXACT version — keep it in
-      # sync with rust-toolchain.toml.
-      - uses: dtolnay/rust-toolchain@1.89.0
+      # Channel is pinned via rust-toolchain.toml (1.100.1), which overrides the
+      # toolchain for every cargo call. This action must install rustfmt and
+      # clippy for that EXACT version, so keep `toolchain` in sync with
+      # rust-toolchain.toml.
+      - uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: 1.100.1
           components: rustfmt, clippy
 
       - uses: Swatinem/rust-cache@v2
@@ -61,8 +62,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: dtolnay/rust-toolchain@1.89.0
+      - uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: 1.100.1
           components: clippy
 
       - name: Install system dependencies
