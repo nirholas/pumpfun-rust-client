@@ -29,11 +29,11 @@ use std::fs;
 use anchor_lang::system_program;
 use anchor_lang::AccountSerialize;
 use anchor_spl::token::spl_token;
+use solana_address_lookup_table_interface::state::{AddressLookupTable, LookupTableMeta};
 use solana_client::rpc_client::RpcClient;
 use solana_program::program_option::COption;
 use solana_program::program_pack::Pack;
 use solana_sdk::account::Account;
-use solana_address_lookup_table_interface::state::{AddressLookupTable, LookupTableMeta};
 use solana_sdk::pubkey::Pubkey;
 use solana_sdk::rent::Rent;
 use spl_token_2022_interface::extension::PodStateWithExtensionsMut;
@@ -1114,7 +1114,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         for (k, a) in default_keys
             .iter()
             .copied()
-            .zip(rpc.get_multiple_accounts(&default_keys)?.into_iter())
+            .zip(rpc.get_multiple_accounts(&default_keys)?)
         {
             by_key.insert(k, a);
         }
@@ -1128,7 +1128,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         for (k, a) in mainnet_keys
             .iter()
             .copied()
-            .zip(client.get_multiple_accounts(&mainnet_keys)?.into_iter())
+            .zip(client.get_multiple_accounts(&mainnet_keys)?)
         {
             by_key.insert(k, a);
         }
@@ -1219,7 +1219,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if !recipients.is_empty() {
         let recipient_accounts = rpc.get_multiple_accounts(&recipients)?;
         println!("📥 Recipients:");
-        for (key, maybe_acct) in recipients.iter().zip(recipient_accounts.into_iter()) {
+        for (key, maybe_acct) in recipients.iter().zip(recipient_accounts) {
             let acct = maybe_acct.unwrap_or_else(|| Account {
                 lamports: 0,
                 data: vec![],

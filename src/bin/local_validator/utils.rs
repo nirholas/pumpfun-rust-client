@@ -187,9 +187,9 @@ fn build_token_2022_ata(
         account_extensions.push(ExtensionType::ImmutableOwner);
     }
 
-    let account_size = ExtensionType::try_calculate_account_len::<spl_token_2022_interface::state::Account>(
-        &account_extensions,
-    )
+    let account_size = ExtensionType::try_calculate_account_len::<
+        spl_token_2022_interface::state::Account,
+    >(&account_extensions)
     .expect("calc token-2022 account len");
 
     let mut data = vec![0u8; account_size];
@@ -200,7 +200,8 @@ fn build_token_2022_ata(
         account_state.base.amount = DEFAULT_TOKEN_AMOUNT.into();
         account_state.base.mint = mint;
         account_state.base.owner = wallet;
-        account_state.base.state = spl_token_2022_interface::state::AccountState::Initialized.into();
+        account_state.base.state =
+            spl_token_2022_interface::state::AccountState::Initialized.into();
         account_state.base.is_native = if mint == NATIVE_MINT {
             PodCOption::some(
                 solana_sdk::rent::Rent::default()

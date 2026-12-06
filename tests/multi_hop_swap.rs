@@ -14,9 +14,9 @@
 mod common;
 
 use solana_client::nonblocking::rpc_client::RpcClient;
-use solana_sdk::message::AddressLookupTableAccount;
 use solana_compute_budget_interface::ComputeBudgetInstruction;
 use solana_sdk::instruction::Instruction;
+use solana_sdk::message::AddressLookupTableAccount;
 use solana_sdk::pubkey::Pubkey;
 use solana_sdk::signature::{Keypair, Signature, Signer};
 
