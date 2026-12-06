@@ -5,7 +5,7 @@ description: Build Rust programs that quote and trade on the pump (bonding curve
 
 # pump-rust-client
 
-`pump-rust-client` (library name `pump_rust_client`, version 0.4.0, Rust 1.89 or newer) is a Rust SDK for the `pump` and `pump_amm` Solana programs. It does three things: instruction builders on `PumpSdk`, quoting with slippage, and transaction building through `AsyncPumpClient`.
+`pump-rust-client` (library name `pump_rust_client`, version 0.4.0, Rust 1.97 or newer) is a Rust SDK for the `pump` and `pump_amm` Solana programs. It does three things: instruction builders on `PumpSdk`, quoting with slippage, and transaction building through `AsyncPumpClient`.
 
 ## Add the crate
 

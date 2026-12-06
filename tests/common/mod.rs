@@ -23,14 +23,14 @@ use solana_client::nonblocking::rpc_client::RpcClient;
 use solana_sdk::address_lookup_table::state::AddressLookupTable;
 use solana_sdk::address_lookup_table::AddressLookupTableAccount;
 use solana_sdk::commitment_config::CommitmentConfig;
-use solana_sdk::compute_budget::ComputeBudgetInstruction;
+use solana_compute_budget_interface::ComputeBudgetInstruction;
 use solana_sdk::instruction::Instruction;
 use solana_sdk::message::{v0, VersionedMessage};
 use solana_sdk::native_token::LAMPORTS_PER_SOL;
 use solana_sdk::pubkey::Pubkey;
 use solana_sdk::signature::{read_keypair_file, Keypair, Signature, Signer};
 #[allow(deprecated)]
-use solana_sdk::system_instruction;
+use solana_system_interface::instruction as system_instruction;
 use solana_sdk::transaction::{Transaction, VersionedTransaction};
 
 use pump_rust_client::{constants, pda, AsyncPumpClient};

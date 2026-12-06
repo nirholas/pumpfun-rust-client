@@ -2,7 +2,7 @@
 mod common;
 
 use pump_rust_client::constants::NATIVE_MINT;
-use solana_sdk::compute_budget::ComputeBudgetInstruction;
+use solana_compute_budget_interface::ComputeBudgetInstruction;
 use solana_sdk::signature::{Keypair, Signer};
 
 use pump_rust_client::accounts::pump_amm::decode_pool;

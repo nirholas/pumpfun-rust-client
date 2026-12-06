@@ -16,7 +16,7 @@ pump-public-docs. One crate gives you:
 
 ## Requirements
 
-- Rust 1.89 or newer (the repository pins it in `rust-toolchain.toml`).
+- Rust 1.97 or newer (the repository pins it in `rust-toolchain.toml`).
 - OpenSSL headers for the `client` feature (`libssl-dev` on Debian or
   Ubuntu). Point `OPENSSL_DIR` at a local copy if you cannot install packages
   system-wide.

@@ -2,7 +2,7 @@
 name = "pump-rust-client"
 version = "0.4.0"
 edition = "2021"
-rust-version = "1.89"
+rust-version = "1.97"
 # `resolver = "3"` requires Cargo's unstable `edition2024` (rejected by solana-verify / cargo 1.81).
 resolver = "2"
 description = "Rust SDK for the pump and pump_amm Solana programs: instruction builders, quoting, PDA helpers, and optional RPC client features."
@@ -33,7 +33,7 @@ name = "pump_rust_client"
 [features]
 default = []
 idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
-client = ["dep:solana-sdk", "dep:solana-client"]
+client = ["dep:solana-sdk", "dep:solana-client", "dep:solana-compute-budget-interface"]
 local-validator = [
     "client",
     "dep:solana-program",
@@ -65,20 +65,21 @@ too_many_arguments = "allow"
 [dependencies]
 fastrand = "2"
 
-anchor-lang = { version = ">=0.31, <2", features = ["event-cpi", "init-if-needed", "allow-missing-optionals"] }
-anchor-spl = { version = ">=0.31, <2", features = ["metadata", "spl-token-group-interface", "token_2022", "spl-token-metadata-interface", "token_2022_extensions"] }
+anchor-lang = { version = ">=1.2, <2", features = ["event-cpi", "init-if-needed", "allow-missing-optionals"] }
+anchor-spl = { version = ">=1.2, <2", features = ["metadata", "spl-token-group-interface", "token_2022", "spl-token-metadata-interface", "token_2022_extensions"] }
 
-solana-sdk = { version = ">=2.1.21, <3", optional = true }
-solana-client = { version = ">=2.1.21, <3", optional = true }
+solana-sdk = { version = ">=4.1, <5", optional = true }
+solana-client = { version = ">=4.3, <5", optional = true }
+solana-compute-budget-interface = { version = "3", optional = true }
 
 # Optional deps used only when the `local-validator` feature is enabled.
-solana-program = { version = ">=2.1.21, <3", optional = true }
-solana-test-validator = { version = "2.1.21", optional = true }
-solana-faucet = { version = "2.1.21", optional = true }
-solana-streamer = { version = "2.1.21", optional = true }
-solana-rpc = { version = "2.1.21", optional = true }
-spl-token = { version = "=7.0.0", optional = true }
-spl-token-2022 = { version = "=6.0.0", optional = true }
+solana-program = { version = ">=3, <7", optional = true }
+solana-test-validator = { version = "=4.3.2", optional = true }
+solana-faucet = { version = "=4.3.2", optional = true }
+solana-streamer = { version = "=4.3.2", optional = true }
+solana-rpc = { version = "=4.3.2", optional = true }
+spl-token = { version = "9", optional = true }
+spl-token-2022 = { version = "10", optional = true }
 tokio = { version = "1.44.1", features = ["full"], optional = true }
 serde = { version = "1", features = ["derive"], optional = true }
 serde_json = { version = "1", optional = true }
@@ -90,8 +91,10 @@ dotenvy = { version = "0.15", optional = true }
 [dev-dependencies]
 proptest = { version = "1.5", default-features = false, features = ["std"] }
 serde_json = "1"
-solana-sdk = ">=2.1.21, <3"
-solana-client = ">=2.1.21, <3"
+solana-sdk = ">=4.1, <5"
+solana-client = ">=4.3, <5"
+solana-compute-budget-interface = "3"
+solana-system-interface = { version = "3", features = ["bincode"] }
 tokio = { version = "1.44.1", features = ["full"] }
 
 [[bin]]

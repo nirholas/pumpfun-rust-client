@@ -1,7 +1,7 @@
 #[path = "../tests/common/mod.rs"]
 mod common;
 
-use solana_sdk::compute_budget::ComputeBudgetInstruction;
+use solana_compute_budget_interface::ComputeBudgetInstruction;
 use solana_sdk::message::{v0, VersionedMessage};
 use solana_sdk::signature::{Keypair, Signer};
 use solana_sdk::transaction::VersionedTransaction;

@@ -6,9 +6,9 @@ use solana_client::{
     nonblocking::rpc_client::RpcClient, rpc_client::SerializableTransaction,
     rpc_response::RpcSimulateTransactionResult,
 };
+use solana_compute_budget_interface::ComputeBudgetInstruction;
 use solana_sdk::{
     account::Account,
-    compute_budget::ComputeBudgetInstruction,
     hash::Hash,
     instruction::{AccountMeta, Instruction},
     pubkey::Pubkey,
@@ -1071,8 +1071,8 @@ pub struct CurveQuoteState {
 #[cfg(test)]
 mod tests {
     use super::*;
-    #[allow(deprecated)]
-    use solana_sdk::{signature::Keypair, system_instruction};
+    use solana_sdk::signature::Keypair;
+    use solana_system_interface::instruction as system_instruction;
 
     #[test]
     fn client_is_send_sync_clone() {
@@ -1129,7 +1129,7 @@ mod tests {
         );
 
         assert_eq!(tx.message.instructions.len(), 3);
-        let cb_program = solana_sdk::compute_budget::id();
+        let cb_program = solana_compute_budget_interface::id();
         assert_eq!(
             tx.message.account_keys[tx.message.instructions[0].program_id_index as usize],
             cb_program,
