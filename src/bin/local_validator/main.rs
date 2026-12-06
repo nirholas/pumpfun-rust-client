@@ -8,11 +8,11 @@ use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 
 use solana_rpc::rpc::JsonRpcConfig;
 use solana_sdk::account::{Account, AccountSharedData};
-use solana_sdk::address_lookup_table::state::{AddressLookupTable, LookupTableMeta};
+use solana_address_lookup_table_interface::state::{AddressLookupTable, LookupTableMeta};
 use solana_sdk::pubkey::Pubkey;
 use solana_sdk::signature::{read_keypair_file, Keypair};
 use solana_sdk::signer::Signer;
-use solana_streamer::socket::SocketAddrSpace;
+use solana_net_utils::SocketAddrSpace;
 use solana_test_validator::TestValidatorGenesis;
 use tokio::time::Instant;
 

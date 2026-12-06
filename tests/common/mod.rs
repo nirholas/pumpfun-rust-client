@@ -20,9 +20,9 @@ use anchor_spl::associated_token::spl_associated_token_account::instruction::cre
 use anchor_spl::token::spl_token;
 use anchor_spl::token::spl_token::instruction::{close_account, sync_native};
 use solana_client::nonblocking::rpc_client::RpcClient;
-use solana_sdk::address_lookup_table::state::AddressLookupTable;
-use solana_sdk::address_lookup_table::AddressLookupTableAccount;
-use solana_sdk::commitment_config::CommitmentConfig;
+use solana_address_lookup_table_interface::state::AddressLookupTable;
+use solana_sdk::message::AddressLookupTableAccount;
+use solana_commitment_config::CommitmentConfig;
 use solana_compute_budget_interface::ComputeBudgetInstruction;
 use solana_sdk::instruction::Instruction;
 use solana_sdk::message::{v0, VersionedMessage};

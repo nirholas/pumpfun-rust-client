@@ -1,25 +1,28 @@
 #![allow(dead_code)]
 
 use std::fs;
-use std::net::SocketAddr;
+use std::net::{Ipv4Addr, SocketAddr};
 use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
+use std::thread;
 
 use anchor_lang::system_program;
 use anchor_spl::associated_token::get_associated_token_address_with_program_id;
 use anchor_spl::token::spl_token;
 use crossbeam_channel::unbounded;
-use solana_faucet::faucet::run_local_faucet_with_port;
+use solana_faucet::faucet::{run_faucet, Faucet};
 use solana_sdk::account::Account;
 use solana_sdk::program_pack::Pack;
 use solana_sdk::pubkey::Pubkey;
 use solana_sdk::signature::{read_keypair_file, write_keypair_file, Keypair};
 use solana_sdk::signer::Signer;
 use spl_token::state::Account as SplAccount;
-use spl_token_2022::extension::{
+use spl_token_2022_interface::extension::account_len::try_for_each_required_init_account_extension;
+use spl_token_2022_interface::extension::{
     BaseStateWithExtensions, BaseStateWithExtensionsMut, ExtensionType, PodStateWithExtensions,
     PodStateWithExtensionsMut,
 };
-use spl_token_2022::pod::{PodAccount, PodCOption, PodMint};
+use spl_token_2022_interface::pod::{PodAccount, PodCOption, PodMint};
 
 use pump_rust_client::constants::{NATIVE_MINT, SPL_TOKEN_2022_PROGRAM_ID};
 
@@ -83,7 +86,15 @@ pub fn start_faucet(faucet_addr: SocketAddr, ledger_path: &str) -> Pubkey {
     let faucet_pubkey = faucet_keypair.pubkey();
 
     let (sender, receiver) = unbounded();
-    run_local_faucet_with_port(faucet_keypair, sender, None, None, None, faucet_addr.port());
+    let bind_addr = SocketAddr::from((Ipv4Addr::UNSPECIFIED, faucet_addr.port()));
+    let faucet = Arc::new(Mutex::new(Faucet::new(faucet_keypair, None, None, None)));
+    thread::spawn(move || {
+        tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .expect("build faucet runtime")
+            .block_on(run_faucet(faucet, bind_addr, Some(sender)));
+    });
     receiver
         .recv()
         .expect("run faucet")
@@ -164,14 +175,19 @@ fn build_token_2022_ata(
 ) -> (Vec<u8>, Pubkey) {
     let state = PodStateWithExtensions::<PodMint>::unpack(&mint_account.data)
         .expect("unpack token-2022 mint");
-    let mint_extensions = state
-        .get_extension_types()
-        .expect("token-2022 mint extensions");
-    let mut account_extensions =
-        ExtensionType::get_required_init_account_extensions(&mint_extensions);
-    account_extensions.push(ExtensionType::ImmutableOwner);
+    let mut account_extensions = Vec::new();
+    try_for_each_required_init_account_extension(state.get_tlv_data(), |extension_type| {
+        if !account_extensions.contains(&extension_type) {
+            account_extensions.push(extension_type);
+        }
+        Ok(())
+    })
+    .expect("token-2022 required account extensions");
+    if !account_extensions.contains(&ExtensionType::ImmutableOwner) {
+        account_extensions.push(ExtensionType::ImmutableOwner);
+    }
 
-    let account_size = ExtensionType::try_calculate_account_len::<spl_token_2022::state::Account>(
+    let account_size = ExtensionType::try_calculate_account_len::<spl_token_2022_interface::state::Account>(
         &account_extensions,
     )
     .expect("calc token-2022 account len");
@@ -184,7 +200,7 @@ fn build_token_2022_ata(
         account_state.base.amount = DEFAULT_TOKEN_AMOUNT.into();
         account_state.base.mint = mint;
         account_state.base.owner = wallet;
-        account_state.base.state = spl_token_2022::state::AccountState::Initialized.into();
+        account_state.base.state = spl_token_2022_interface::state::AccountState::Initialized.into();
         account_state.base.is_native = if mint == NATIVE_MINT {
             PodCOption::some(
                 solana_sdk::rent::Rent::default()

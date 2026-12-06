@@ -33,11 +33,11 @@ use solana_client::rpc_client::RpcClient;
 use solana_program::program_option::COption;
 use solana_program::program_pack::Pack;
 use solana_sdk::account::Account;
-use solana_sdk::address_lookup_table::state::{AddressLookupTable, LookupTableMeta};
+use solana_address_lookup_table_interface::state::{AddressLookupTable, LookupTableMeta};
 use solana_sdk::pubkey::Pubkey;
 use solana_sdk::rent::Rent;
-use spl_token_2022::extension::PodStateWithExtensionsMut;
-use spl_token_2022::pod::{PodAccount, PodCOption, PodMint};
+use spl_token_2022_interface::extension::PodStateWithExtensionsMut;
+use spl_token_2022_interface::pod::{PodAccount, PodCOption, PodMint};
 
 use pump_rust_client::accounts::pump_amm::decode_pool;
 use pump_rust_client::accounts::{decode_bonding_curve, decode_global, decode_sharing_config};

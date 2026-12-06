@@ -39,10 +39,11 @@ local-validator = [
     "dep:solana-program",
     "dep:solana-test-validator",
     "dep:solana-faucet",
-    "dep:solana-streamer",
+    "dep:solana-net-utils",
+    "dep:solana-address-lookup-table-interface",
+    "dep:solana-commitment-config",
     "dep:solana-rpc",
-    "dep:spl-token",
-    "dep:spl-token-2022",
+    "dep:spl-token-2022-interface",
     "dep:tokio",
     "dep:serde",
     "dep:serde_json",
@@ -74,12 +75,14 @@ solana-compute-budget-interface = { version = "3", optional = true }
 
 # Optional deps used only when the `local-validator` feature is enabled.
 solana-program = { version = ">=3, <7", optional = true }
-solana-test-validator = { version = "=4.3.2", optional = true }
-solana-faucet = { version = "=4.3.2", optional = true }
-solana-streamer = { version = "=4.3.2", optional = true }
-solana-rpc = { version = "=4.3.2", optional = true }
-spl-token = { version = "9", optional = true }
-spl-token-2022 = { version = "10", optional = true }
+# Agave 4 publishes these crates' APIs only behind `agave-unstable-api`.
+solana-test-validator = { version = "=4.3.2", features = ["agave-unstable-api"], optional = true }
+solana-faucet = { version = "=4.3.2", features = ["agave-unstable-api"], optional = true }
+solana-net-utils = { version = "=4.3.2", features = ["agave-unstable-api"], optional = true }
+solana-rpc = { version = "=4.3.2", features = ["agave-unstable-api"], optional = true }
+solana-address-lookup-table-interface = { version = "3", features = ["bincode", "bytemuck"], optional = true }
+solana-commitment-config = { version = "3", optional = true }
+spl-token-2022-interface = { version = "3", optional = true }
 tokio = { version = "1.44.1", features = ["full"], optional = true }
 serde = { version = "1", features = ["derive"], optional = true }
 serde_json = { version = "1", optional = true }
@@ -186,3 +189,11 @@ required-features = ["local-validator"]
 name = "multi_hop_swap"
 path = "examples/multi_hop_swap.rs"
 required-features = ["local-validator"]
+
+# solana-ledger 4.x (pulled in by the local-validator feature) is built
+# against Anza's rocksdb fork, exactly as the agave v4.3.2 workspace patches
+# it; crates.io rocksdb 0.24 lacks the APIs it calls. [patch] applies only
+# when building this repository, never to users of the published crate.
+[patch.crates-io]
+librocksdb-sys = { git = "https://github.com/anza-xyz/rust-rocksdb", rev = "4dba80dfe9434e595a971f5b2985ff9ba4fb31e7" }
+rocksdb = { git = "https://github.com/anza-xyz/rust-rocksdb", rev = "4dba80dfe9434e595a971f5b2985ff9ba4fb31e7" }
