@@ -1,21 +1,28 @@
-# pump-rust-client
+# pump-rust-client: Rust SDK for pump.fun and PumpSwap on Solana
 
-<!-- three.ws:badges -->
-[![GitHub stars](https://img.shields.io/github/stars/nirholas/pumpfun-rust-client?style=flat&logo=github)](https://github.com/nirholas/pumpfun-rust-client/stargazers) [![Last commit](https://img.shields.io/github/last-commit/nirholas/pumpfun-rust-client?style=flat)](https://github.com/nirholas/pumpfun-rust-client/commits) [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat)](https://github.com/nirholas/pumpfun-rust-client/pulls) [![AI agent friendly](https://img.shields.io/badge/AI%20agents-AGENTS.md%20%2B%20llms.txt-6d5dfc?style=flat)](https://github.com/nirholas/pumpfun-rust-client/blob/HEAD/AGENTS.md)
-<!-- /three.ws:badges -->
+pump-rust-client is a Rust SDK for the `pump` (bonding curve) and `pump_amm` (PumpSwap) Solana programs behind pump.fun. It builds buy, sell and create instructions, quotes trades with slippage, and signs and sends transactions, so a Rust bot, backend or on-chain program can trade pump.fun coins without hand-assembling accounts.
 
-
-Rust SDK for the `pump` and `pump_amm` Solana programs. Three things in one
-crate:
+It does three things in one crate:
 
 1. **Instruction builders** for buy / sell / create on both the bonding
    curve (`pump`) and the AMM (`pump_amm`), with auto-routing across the
    two.
-2. **Quoting** for both venues, with slippage applied — drives UI prices
+2. **Quoting** for both venues, with slippage applied. It drives UI prices
    and the `*_threshold` arguments that the trade builders need.
 3. **Transaction building** ([`AsyncPumpClient`](src/async_client.rs),
    behind the `client` feature): fetches on-chain state, prepends
    compute-budget, signs, simulates, and sends.
+
+## Install
+
+Add the crate as a git dependency. The `client` feature enables `AsyncPumpClient`; leave it off if you only need instruction builders and quoters (for example inside an on-chain program):
+
+```toml
+[dependencies]
+pump-rust-client = { git = "https://github.com/nirholas/pumpfun-rust-client", branch = "main", features = ["client"] }
+```
+
+Requires Rust 1.97 or newer (`rust-version` in `Cargo.toml`; `rust-toolchain.toml` pins the toolchain this repository is built with). The `client` feature needs OpenSSL headers (`libssl-dev` on Debian or Ubuntu). To check your setup, run the offline tests: `cargo test --features client`.
 
 Canonical sources:
 
@@ -27,7 +34,7 @@ Canonical sources:
 - RPC wrapper: [`src/async_client.rs`](src/async_client.rs)
 - Runnable end-to-end code: [`examples/`](examples/)
 
-## Quickstart — buy
+## Quickstart: buy
 
 Adapted from [`examples/buy_v2.rs`](examples/buy_v2.rs):
 
@@ -88,13 +95,13 @@ let quote = sdk.buy_quote_bonding_curve_sol_in(
     LAMPORTS_PER_SOL,   // sol_amount in
     100,                // 1% slippage
 )?;
-// quote.amount    — tokens out at the current curve
-// quote.min_out   — slippage-protected floor; pass to sell builders
-// quote.max_input — slippage-protected ceiling; pass to buy builders
+// quote.amount: tokens out at the current curve
+// quote.min_out: slippage-protected floor; pass to sell builders
+// quote.max_input: slippage-protected ceiling; pass to buy builders
 ```
 
 For code that doesn't know yet whether the curve has graduated, use the
-auto-routed `quote_trade` — it dispatches to bonding-curve or AMM math
+auto-routed `quote_trade`, it dispatches to bonding-curve or AMM math
 based on `bonding_curve.complete`, mirroring `trade_tx_instructions`:
 
 ```rust
@@ -146,22 +153,22 @@ another pump coin.
 ## Instruction reference
 
 All builders live on `PumpSdk`. Prefer the `*_instructions` (plural)
-variants — they prepend the idempotent ATA creates the user needs. The
+variants, they prepend the idempotent ATA creates the user needs. The
 singular `*_instruction` returns only the trade ix, for callers that manage
 ATAs themselves.
 
-**Bonding curve (`pump_v2`)** — [`src/sdk/pump_v2.rs`](src/sdk/pump_v2.rs):
+**Bonding curve (`pump_v2`)**: [`src/sdk/pump_v2.rs`](src/sdk/pump_v2.rs):
 
 | Builder | Example |
 | --- | --- |
 | `buy_v2_instruction` / `buy_v2_instructions` | [`examples/buy_v2.rs`](examples/buy_v2.rs) |
 | `sell_v2_instruction` / `sell_v2_instructions` | [`examples/sell_v2.rs`](examples/sell_v2.rs) |
-| `buy_exact_quote_in_v2_instruction[s]` | — |
+| `buy_exact_quote_in_v2_instruction[s]` | none |
 | `create_v2_instruction` | [`examples/create_v2.rs`](examples/create_v2.rs), [`examples/create_v2_token2022_quote.rs`](examples/create_v2_token2022_quote.rs) |
 | `create_v2_and_buy_instruction` | [`examples/create_v2_and_buy.rs`](examples/create_v2_and_buy.rs) |
-| `create_coin_instructions` | — |
+| `create_coin_instructions` | none |
 
-**Bonding curve v3 (`pump_v3`)** — [`src/sdk/pump_v3.rs`](src/sdk/pump_v3.rs).
+**Bonding curve v3 (`pump_v3`)**: [`src/sdk/pump_v3.rs`](src/sdk/pump_v3.rs).
 One 17-account set, no fee recipients: the protocol fee (less its buyback
 slice) and the creator fee accrue in the curve's `protocol_fees` /
 `creator_fee` buckets until a permissionless sweep pays them out;
@@ -172,8 +179,8 @@ leg, so use the v3 quoters. Cashback coins stay on v2.
 | Builder | Example |
 | --- | --- |
 | `buy_v3_instruction` / `buy_v3_instructions` | [`examples/buy_v3.rs`](examples/buy_v3.rs) |
-| `buy_exact_quote_in_v3_instruction[s]` | — |
-| `sell_v3_instruction` / `sell_v3_instructions` | — |
+| `buy_exact_quote_in_v3_instruction[s]` | none |
+| `sell_v3_instruction` / `sell_v3_instructions` | none |
 | `sweep_creator_fee_instruction` | [`examples/sweep_creator_fee.rs`](examples/sweep_creator_fee.rs) |
 | `AsyncPumpClient::build_buy_v3` / `build_buy_exact_quote_in_v3` / `build_sell_v3` | One call: fetch, quote with slippage, instructions |
 
@@ -194,7 +201,7 @@ Prepend `sweep_creator_fee_instruction` in the same transaction as any
 that has seen a v3 trade; those fail with `CreatorFeesNotSwept` otherwise.
 `distribute_creator_fees_v2_instructions` does this for you.
 
-**AMM (`pump_amm`, post-graduation)** — [`src/sdk/pump_amm_ix.rs`](src/sdk/pump_amm_ix.rs):
+**AMM (`pump_amm`, post-graduation)**: [`src/sdk/pump_amm_ix.rs`](src/sdk/pump_amm_ix.rs):
 
 | Builder | Example |
 | --- | --- |
@@ -204,14 +211,14 @@ that has seen a v3 trade; those fail with `CreatorFeesNotSwept` otherwise.
 | `multi_hop_swap_instruction[s]` | One exact-in route through pump pools and bonding curves (`MultiHopHop::pool` / `::curve`, all hops one direction; a buy starting on a SOL curve pays native SOL and a sell ending on one pays lamports to the wallet, the user's wSOL ATA there being a placeholder that must exist; mayhem curves are refused). The protocol fee is paid on the hop in the user's currency, creator / LP fees on the target hop; `buyback_fee_recipient` is listed by that protocol-leg venue and its ATA is in the user's currency. ~30k CU per hop (`MULTI_HOP_COMPUTE_UNITS`); routes over 3 hops need a v0 transaction plus a lookup table |
 | `sweep_pool_creator_fee_instruction` | Pays `Pool.creator_fees` into the coin-creator vault authority's ATA; prepend before `admin_cto_pool`, fee-sharing setup and pump-fees `update_fee_shares(_v2)` (which fail with `CreatorFeesNotSwept` / `PoolCreatorFeesNotSwept` otherwise) |
 
-**Auto-routed trade** — [`src/sdk/trade_tx.rs`](src/sdk/trade_tx.rs):
+**Auto-routed trade**: [`src/sdk/trade_tx.rs`](src/sdk/trade_tx.rs):
 
 | Builder | Notes |
 | --- | --- |
 | `trade_tx_instructions` | Routes on `bonding_curve.complete`; wraps/unwraps wSOL for native-quote AMM trades |
 | `trade_tx_instructions_with_venue` | Same, but the caller pins the `TradeVenue` |
 
-**pump-fees** — [`src/sdk/pump_fees_ix.rs`](src/sdk/pump_fees_ix.rs):
+**pump-fees**: [`src/sdk/pump_fees_ix.rs`](src/sdk/pump_fees_ix.rs):
 
 | Builder | Notes |
 | --- | --- |
@@ -219,7 +226,7 @@ that has seen a v3 trade; those fail with `CreatorFeesNotSwept` otherwise.
 
 The auto-routed builders take `TradeTxParams` / `TradeTxWithVenueParams`
 (both re-exported at the crate root, see [`src/lib.rs`](src/lib.rs)) and
-handle ATA creation and wSOL wrap/unwrap themselves — the caller only
+handle ATA creation and wSOL wrap/unwrap themselves, the caller only
 assembles compute-budget plus signers.
 
 The bonding-curve `*_instructions` plural builders take a fetched
@@ -242,7 +249,7 @@ To quote a coin in another pump coin Q, append
 `remaining_accounts`) and budget ~250k CU; the program derives the reserves
 from Q's price (`Global.max_curve_depth` gates it, 0 disables).
 
-## Building, signing, and sending — `AsyncPumpClient`
+## Building, signing, and sending with `AsyncPumpClient`
 
 With the `client` feature, [`AsyncPumpClient`](src/async_client.rs) wraps
 `solana_client::nonblocking::rpc_client::RpcClient` and handles the full
@@ -273,7 +280,7 @@ let ixs = client.sdk().buy_v2_instructions(
     LAMPORTS_PER_SOL,
 ).expect("buy_v2_instructions");
 
-// 3. Sign — compute-budget instructions are prepended automatically.
+// 3. Sign: compute-budget instructions are prepended automatically.
 let tx = client.build_transaction(
     &ixs,
     &user.pubkey(),
@@ -311,7 +318,7 @@ let sig = client.send_and_confirm_transaction(&tx).await?;
 ## Account initialization
 
 The trade instructions pull in 25+ accounts. **You do not need to pre-create
-most of them** — the SDK derives every PDA and ATA inside
+most of them**, the SDK derives every PDA and ATA inside
 `V2TradeAccounts::derive` (see `src/sdk/pump_v2.rs`). The only ATAs the
 caller is responsible for are the user's own base/quote ATAs, and those are
 auto-prepended by the `*_instructions` variants.
@@ -417,10 +424,10 @@ misprices every trade. Pools written before the field existed decode it as `0`
 
 ## Features
 
-- `client` — enables `AsyncPumpClient` and the `solana-sdk` / `solana-client`
+- `client`: enables `AsyncPumpClient` and the `solana-sdk` / `solana-client`
   dependencies. Required to call `fetch_global` / `fetch_bonding_curve` and
   the transaction-building helpers.
-- `local-validator` — implies `client`; builds the `local-validator`,
+- `local-validator`: implies `client`; builds the `local-validator`,
   `clone_devnet_accounts` and `airdropusdc` binaries, the examples and the
   integration tests (`just test`). Building it needs libclang for RocksDB
   (`LIBCLANG_PATH` and `DYLD_FALLBACK_LIBRARY_PATH` set to
@@ -431,7 +438,7 @@ misprices every trade. Pools written before the field existed decode it as `0`
   `artifacts/` from a `pump-programs-monorepo` checkout.
 
 Without `client`, the SDK still exposes every `*_instruction` /
-`*_instructions` builder and every quoter — only the RPC wrapper is gated.
+`*_instructions` builder and every quoter, only the RPC wrapper is gated.
 The base crate (no features) only needs `anchor-lang` and `solana-program`,
 so it stays buildable inside on-chain programs that depend on the SDK for
 PDA / account-meta derivation.
@@ -448,6 +455,48 @@ Full documentation site: **https://nirholas.github.io/pumpfun-rust-client/**
 
 - [Getting started](docs/getting-started.md) covers install, build, test and a first quote.
 - [Examples](docs/examples.md) has copy-paste snippets for every trade and quote path.
+
+## FAQ
+
+### How do I buy a pump.fun token from Rust?
+
+Fetch `Global` and the bonding curve with `AsyncPumpClient`, then call `PumpSdk::buy_v2_instructions` (or `buy_v3_instructions` for the v3 curve). It returns the idempotent ATA creates plus the trade instruction. See [Quickstart: buy](#quickstart-buy) and [`examples/buy_v2.rs`](examples/buy_v2.rs).
+
+### How do I get a quote with slippage?
+
+Use the quoters on `PumpSdk`, for example `buy_quote_bonding_curve_sol_in`. Each takes a slippage in basis points and returns the expected amount plus the `min_out` or `max_input` threshold the trade builders need. See [Quoting](#quoting).
+
+### Does it work after a coin graduates to PumpSwap?
+
+Yes. The AMM builders (`buy_amm_instructions`, `sell_amm_instructions`) cover graduated coins, and the auto-routed `quote_trade` and `trade_tx_instructions` choose bonding-curve or AMM math from `bonding_curve.complete`.
+
+### Do I need the `client` feature?
+
+Only for `AsyncPumpClient` (fetching state, building and sending transactions). Without it you still get every instruction builder and quoter, and the base crate depends only on `anchor-lang` and `solana-program`, so it builds inside on-chain programs. See [Features](#features).
+
+### Can I call pump from my own Anchor program?
+
+Yes. Use the SDK to derive the account metas and CPI into `buy_v2` / `sell_v2`. See [`CPI_README.md`](CPI_README.md).
+
+### Which Solana and Rust versions does it need?
+
+Rust 1.97 or newer, `anchor-lang` and `anchor-spl` 1.2 or newer (below 2), and, with the `client` feature, `solana-sdk` 4.1+ and `solana-client` 4.3+ (below 5). These ranges are in `Cargo.toml`.
+
+### Does it hold my keys?
+
+No. `AsyncPumpClient::build_transaction` signs with the keypairs you pass in and the builders only take public keys. The two keypairs under `keys/` are public test fixtures for the local validator; never fund them.
+
+### How is it tested?
+
+`tests/idl_conformance.rs` checks every instruction builder against the IDLs in `idls/`, and the crate has property tests for the quote math. `cargo test --features client` runs the offline suite. The integration tests run against a local validator with `just build-and-test`.
+
+### Is this the crate on crates.io?
+
+Not exactly. The `pump-rust-client` crate on crates.io is published by the pump-fun GitHub team, and this repository tracks it (see [Getting started](docs/getting-started.md)). To build from this source, use the git dependency above.
+
+### Can an AI coding agent use it?
+
+Yes. [`AGENTS.md`](AGENTS.md), [`llms.txt`](llms.txt) and a Claude Code plugin under [`plugins/pump-rust-client`](plugins/pump-rust-client) describe the API and the commands to run.
 
 ## Star History
 

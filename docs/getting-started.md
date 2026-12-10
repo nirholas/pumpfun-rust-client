@@ -16,7 +16,7 @@ pump-public-docs. One crate gives you:
 
 ## Requirements
 
-- Rust 1.97 or newer (the repository pins it in `rust-toolchain.toml`).
+- Rust 1.97 or newer (`rust-version` in `Cargo.toml`; `rust-toolchain.toml` pins the toolchain this repository is built with).
 - OpenSSL headers for the `client` feature (`libssl-dev` on Debian or
   Ubuntu). Point `OPENSSL_DIR` at a local copy if you cannot install packages
   system-wide.
@@ -31,8 +31,8 @@ Add the crate as a git dependency with the `client` feature, which enables
 [dependencies]
 pump-rust-client = { git = "https://github.com/nirholas/pumpfun-rust-client", branch = "main", features = ["client"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
-solana-client = "2.1.21"
-solana-sdk = "2.1.21"
+solana-client = "4.3"
+solana-sdk = "4.1"
 ```
 
 No features is the right choice for on-chain programs and for code that only

@@ -13,16 +13,16 @@ See `README.md` for the project description.
 
 ## Repository layout
 
-- `artifacts/`
-- `docs/`
-- `examples/`
-- `idls/`
-- `keys/`
-- `src/`
-- `tests/`
-- `README.md`
-- `LICENSE`
-- `Cargo.toml`
+- `src/sdk/`: `PumpSdk` instruction builders and quoters (`pump_v2.rs`, `pump_v3.rs`, `pump_amm_ix.rs`, `pump_fees_ix.rs`, `trade_tx.rs`).
+- `src/async_client.rs`: `AsyncPumpClient`, behind the `client` feature.
+- `src/math/`, `src/pda.rs`, `src/state.rs`, `src/accounts.rs`: quote math, PDA derivation and on-chain account types.
+- `src/bin/`: local-validator tooling, built only with the `local-validator` feature.
+- `idls/`: program IDLs that `declare_program!` reads at compile time.
+- `tests/`: offline tests (`idl_conformance.rs`, quote and builder tests) plus local-validator integration tests marked `#[ignore]`.
+- `examples/`: runnable examples, all gated on the `local-validator` feature.
+- `artifacts/` and `keys/`: program binaries and public test keypairs for the local validator only. Never fund the keys or reuse them elsewhere.
+- `docs/`: the GitHub Pages site (`index.html`) and guides.
+- `plugins/pump-rust-client/` and `.claude-plugin/`: a Claude Code plugin that documents the crate.
 
 Tests live in `tests/`. Add or update a test next to the code you change.
 
