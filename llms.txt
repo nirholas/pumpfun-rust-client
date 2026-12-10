@@ -2,7 +2,7 @@
 
 > Rust SDK for the pump and pump_amm Solana programs: instruction builders, quoting and transaction building for bonding curve and AMM trades.
 
-pumpfun-rust-client is an open-source repository by nirholas, part of the three.ws ecosystem.
+pumpfun-rust-client is a public repository by nirholas, part of the three.ws ecosystem. The license is proprietary (all rights reserved): the source is public to read, not open source.
 
 ## Docs
 
