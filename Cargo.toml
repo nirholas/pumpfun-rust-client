@@ -80,7 +80,7 @@ solana-test-validator = { version = "=4.3.2", features = ["agave-unstable-api"],
 solana-faucet = { version = "=4.3.2", features = ["agave-unstable-api"], optional = true }
 solana-net-utils = { version = "=4.3.2", features = ["agave-unstable-api"], optional = true }
 solana-rpc = { version = "=4.3.2", features = ["agave-unstable-api"], optional = true }
-solana-address-lookup-table-interface = { version = "3", features = ["bincode", "bytemuck"], optional = true }
+solana-address-lookup-table-interface = { version = "4", features = ["bincode", "bytemuck"], optional = true }
 solana-commitment-config = { version = "3", optional = true }
 spl-token-2022-interface = { version = "3", optional = true }
 tokio = { version = "1.44.1", features = ["full"], optional = true }
