@@ -19,7 +19,7 @@ jobs:
     name: fmt + clippy + test + doc
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Channel is pinned via rust-toolchain.toml (1.100.1), which overrides the
       # toolchain for every cargo call. This action must install rustfmt and
@@ -60,7 +60,7 @@ jobs:
     name: clippy (local-validator)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: dtolnay/rust-toolchain@master
         with:
