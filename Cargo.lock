@@ -461,7 +461,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "df3ca8d1551af9c10613a1d38022524dc2ea76206f87b36e9d273bbe8e3e8d05"
 dependencies = [
  "cfg-if 1.0.5",
- "getrandom 0.3.4",
  "getrandom 0.4.3",
  "once_cell",
  "serde",
@@ -1418,7 +1417,7 @@ dependencies = [
  "bitflags 2.13.2",
  "cexpr",
  "clang-sys",
- "itertools 0.10.5",
+ "itertools 0.13.0",
  "proc-macro2",
  "quote",
  "regex",
@@ -1435,7 +1434,7 @@ checksum = "90dbd31c98227229239363921e60fcf5e558e43ec69094d46fc4996f08d1d5bc"
 dependencies = [
  "bitcoin_hashes",
  "rand 0.8.8",
- "rand_core 0.5.1",
+ "rand_core 0.6.4",
  "serde",
  "unicode-normalization",
 ]
@@ -5203,7 +5202,7 @@ dependencies = [
  "proptest",
  "serde",
  "serde_json",
- "solana-address-lookup-table-interface",
+ "solana-address-lookup-table-interface 4.0.0",
  "solana-client",
  "solana-commitment-config",
  "solana-compute-budget-interface",
@@ -6367,7 +6366,7 @@ dependencies = [
  "serde_json",
  "solana-account",
  "solana-account-decoder-client-types",
- "solana-address-lookup-table-interface",
+ "solana-address-lookup-table-interface 3.2.0",
  "solana-clock 3.2.1",
  "solana-config-interface",
  "solana-epoch-schedule",
@@ -6446,7 +6445,7 @@ dependencies = [
  "serde",
  "smallvec",
  "solana-account",
- "solana-address-lookup-table-interface",
+ "solana-address-lookup-table-interface 3.2.0",
  "solana-bucket-map",
  "solana-clock 3.2.1",
  "solana-epoch-schedule",
@@ -6526,6 +6525,24 @@ dependencies = [
  "solana-sdk-ids",
  "solana-slot-hashes 3.2.0",
  "wincode",
+]
+
+[[package]]
+name = "solana-address-lookup-table-interface"
+version = "4.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "29c09d0da218d985406ed11c1c84169fc9e02e61a5a0012398026b329b9af608"
+dependencies = [
+ "bincode",
+ "bytemuck",
+ "serde",
+ "serde_derive",
+ "solana-clock 4.0.0",
+ "solana-instruction 4.0.0",
+ "solana-instruction-error 3.1.0",
+ "solana-pubkey 4.4.0",
+ "solana-sdk-ids",
+ "solana-slot-hashes 4.0.0",
 ]
 
 [[package]]
@@ -7148,7 +7165,7 @@ dependencies = [
  "smallvec",
  "solana-account",
  "solana-accounts-db",
- "solana-address-lookup-table-interface",
+ "solana-address-lookup-table-interface 3.2.0",
  "solana-bincode",
  "solana-bls-signatures",
  "solana-client",
@@ -7490,7 +7507,7 @@ checksum = "978855d164845c1b0235d4b4d101cadc55373fffaf0b5b6cfa2194d25b2ed658"
 dependencies = [
  "serde",
  "serde_derive",
- "solana-address-lookup-table-interface",
+ "solana-address-lookup-table-interface 3.2.0",
  "solana-clock 3.2.1",
  "solana-hash 3.1.0",
  "solana-instruction 3.5.1",
@@ -8054,7 +8071,7 @@ dependencies = [
  "smallvec",
  "solana-account",
  "solana-accounts-db",
- "solana-address-lookup-table-interface",
+ "solana-address-lookup-table-interface 3.2.0",
  "solana-clock 3.2.1",
  "solana-cost-model",
  "solana-entry",
@@ -9135,7 +9152,7 @@ dependencies = [
  "solana-account-decoder",
  "solana-account-info",
  "solana-accounts-db",
- "solana-address-lookup-table-interface",
+ "solana-address-lookup-table-interface 3.2.0",
  "solana-bls-signatures",
  "solana-builtins",
  "solana-client-traits",
@@ -10308,7 +10325,7 @@ dependencies = [
  "serde",
  "serde_json",
  "solana-account-decoder",
- "solana-address-lookup-table-interface",
+ "solana-address-lookup-table-interface 3.2.0",
  "solana-clock 3.2.1",
  "solana-entry",
  "solana-hash 4.7.0",
@@ -11268,7 +11285,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
